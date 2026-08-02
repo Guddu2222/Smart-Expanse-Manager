@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import AuthContext from "../context/AuthContext";
 import { toast } from "react-toastify";
 
+import Logo from "../components/common/Logo";
+
 function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const { login } = useContext(AuthContext);
@@ -35,10 +37,15 @@ function Login() {
       }}
     >
       {/* Glass Card */}
-      <div className="w-full max-w-md bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl px-8 py-10 border border-white/10 mx-4">
+      <div className="w-full max-w-md bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl px-8 py-10 border border-white/10 mx-4 flex flex-col items-center">
+        {/* Logo */}
+        <div className="mb-6 cursor-pointer" onClick={() => navigate('/')}>
+          <Logo showSubtitle={true} />
+        </div>
+
         {/* Heading */}
-        <h2 className="text-2xl font-semibold text-center text-white mb-8">
-          Sign In to <span className="text-blue-400">Smart Expense</span>
+        <h2 className="text-xl font-semibold text-center text-white mb-6">
+          Sign In to Your Account
         </h2>
 
         {/* Form */}

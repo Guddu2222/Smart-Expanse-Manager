@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import AuthContext from "../context/AuthContext";
 import { toast } from "react-toastify";
 
+import Logo from "../components/common/Logo";
+
 function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const { register } = useContext(AuthContext);
@@ -44,9 +46,14 @@ function Register() {
       }}
     >
       {/* Glass Card */}
-      <div className="w-full max-w-md bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl px-8 py-10 border border-white/10">
-        <h2 className="text-2xl font-semibold text-center text-white mb-8">
-          Register to <span className="text-blue-400">Smart Expense</span>
+      <div className="w-full max-w-md bg-white/10 backdrop-blur-xl rounded-3xl shadow-2xl px-8 py-10 border border-white/10 flex flex-col items-center">
+        {/* Logo */}
+        <div className="mb-6 cursor-pointer" onClick={() => navigate('/')}>
+          <Logo showSubtitle={true} />
+        </div>
+
+        <h2 className="text-xl font-semibold text-center text-white mb-6">
+          Create Your Account
         </h2>
 
         <form className="space-y-5" onSubmit={handleSignUp}>

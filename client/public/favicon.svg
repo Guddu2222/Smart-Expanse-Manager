@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 110" fill="none">
+  <defs>
+    <linearGradient id="smartXmGrad" x1="10" y1="5" x2="90" y2="105" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8B5CF6" />
+      <stop offset="40%" stop-color="#5B5CEB" />
+      <stop offset="100%" stop-color="#2563EB" />
+    </linearGradient>
+    <linearGradient id="barGrad" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.85" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="1" />
+    </linearGradient>
+  </defs>
+
+  <path 
+    d="M 46 4 C 65 4, 86 16, 90 32 C 94 48, 78 60, 62 65 L 42 71 C 32 74, 28 80, 30 87 C 32 94, 42 100, 54 100 C 68 100, 80 92, 84 82 L 94 87 C 88 101, 72 108, 54 108 C 32 108, 16 98, 12 84 C 8 68, 22 56, 36 51 L 56 45 C 68 41, 72 35, 70 28 C 68 21, 58 14, 46 14 C 34 14, 22 20, 16 28 L 8 20 C 16 10, 30 4, 46 4 Z" 
+    fill="url(#smartXmGrad)" 
+  />
+
+  <rect x="36" y="78" width="6.5" height="14" rx="2" fill="url(#barGrad)" />
+  <rect x="46.5" y="68" width="6.5" height="24" rx="2" fill="url(#barGrad)" />
+  <rect x="57" y="58" width="6.5" height="34" rx="2" fill="url(#barGrad)" />
+</svg>
