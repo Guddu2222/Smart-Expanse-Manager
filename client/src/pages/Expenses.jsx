@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import dayjs from 'dayjs';
 import api from '../api/axios';
@@ -33,11 +34,14 @@ import AddExpenseModal from '../components/dashboard/AddExpenseModal';
 import { toast } from 'react-toastify';
 
 const Expenses = () => {
+  const [searchParams] = useSearchParams();
+  const initialSearch = searchParams.get('search') || '';
+
   const [expenses, setExpenses] = useState([]);
   const [loading, setLoading] = useState(true);
   
   // Filter & Search states
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortBy, setSortBy] = useState('newest');
   const [viewMode, setViewMode] = useState('table');
@@ -136,16 +140,22 @@ const Expenses = () => {
 
   // Filter & Sort Logic
   const filteredExpenses = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
     return displayList.filter(ex => {
-      const matchesSearch = ex.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                            ex.category.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesCat = selectedCategory === 'all' || ex.category.toLowerCase() === selectedCategory.toLowerCase();
+      const titleMatch = (ex.title || '').toLowerCase().includes(term);
+      const categoryMatch = (ex.category || '').toLowerCase().includes(term);
+      const notesMatch = (ex.notes || '').toLowerCase().includes(term);
+      const methodMatch = (ex.method || '').toLowerCase().includes(term);
+      const amountMatch = ex.amount != null && ex.amount.toString().includes(term);
+      
+      const matchesSearch = !term || titleMatch || categoryMatch || notesMatch || methodMatch || amountMatch;
+      const matchesCat = selectedCategory === 'all' || (ex.category || '').toLowerCase() === selectedCategory.toLowerCase();
       return matchesSearch && matchesCat;
     }).sort((a, b) => {
       if (sortBy === 'newest') return new Date(b.date) - new Date(a.date);
       if (sortBy === 'oldest') return new Date(a.date) - new Date(b.date);
-      if (sortBy === 'highest') return b.amount - a.amount;
-      if (sortBy === 'lowest') return a.amount - b.amount;
+      if (sortBy === 'highest') return (b.amount || 0) - (a.amount || 0);
+      if (sortBy === 'lowest') return (a.amount || 0) - (b.amount || 0);
       return 0;
     });
   }, [displayList, searchTerm, selectedCategory, sortBy]);

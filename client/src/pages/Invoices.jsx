@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import dayjs from 'dayjs';
 import api from '../api/axios';
@@ -24,9 +25,12 @@ import Drawer from '../components/common/Drawer';
 import { toast } from 'react-toastify';
 
 const Invoices = () => {
+  const [searchParams] = useSearchParams();
+  const initialSearch = searchParams.get('search') || '';
+
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [statusFilter, setStatusFilter] = useState('all');
 
   // Preview Drawer & Modal States
@@ -156,9 +160,16 @@ const Invoices = () => {
   const displayInvoices = (invoices && invoices.length > 0) ? invoices : defaultInvoices;
 
   const filteredInvoices = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
     return displayInvoices.filter(inv => {
-      const matchesSearch = inv.clientName.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                            inv.clientEmail.toLowerCase().includes(searchTerm.toLowerCase());
+      const nameMatch = (inv.clientName || '').toLowerCase().includes(term);
+      const emailMatch = (inv.clientEmail || '').toLowerCase().includes(term);
+      const idMatch = (inv._id || '').toLowerCase().includes(term);
+      const statusMatch = (inv.status || '').toLowerCase().includes(term);
+      const amountMatch = inv.totalAmount != null && inv.totalAmount.toString().includes(term);
+      const itemMatch = inv.items?.some(it => (it.description || '').toLowerCase().includes(term));
+
+      const matchesSearch = !term || nameMatch || emailMatch || idMatch || statusMatch || amountMatch || itemMatch;
       const matchesStatus = statusFilter === 'all' || inv.status === statusFilter;
       return matchesSearch && matchesStatus;
     });

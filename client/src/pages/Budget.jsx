@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { 
   PieChart, 
@@ -36,7 +37,10 @@ const pastMonths = [
 ];
 
 const Budget = () => {
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchParams] = useSearchParams();
+  const initialSearch = searchParams.get('search') || '';
+
+  const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [sortBy, setSortBy] = useState('newest');
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -45,8 +49,11 @@ const Budget = () => {
   const remaining = totalBudget - totalSpent;
   const percentSpent = Math.round((totalSpent / totalBudget) * 100);
 
+  const cleanTerm = searchTerm.trim().toLowerCase();
   const filteredBudgets = mockBudgets.filter(b => 
-    b.category.toLowerCase().includes(searchTerm.toLowerCase())
+    !cleanTerm || 
+    (b.category || '').toLowerCase().includes(cleanTerm) ||
+    (b.status || '').toLowerCase().includes(cleanTerm)
   );
 
   return (

@@ -33,9 +33,16 @@ const TransactionTable = ({ transactions }) => {
   const txList = (transactions && transactions.length > 0) ? transactions : defaultTransactions;
 
   const filteredTx = txList.filter(tx => {
+    const term = searchTerm.trim().toLowerCase();
     const matchesFilter = filter === 'all' || tx.type === filter;
-    const matchesSearch = tx.title.toLowerCase().includes(searchTerm.toLowerCase()) || 
-                          tx.category.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const titleMatch = (tx.title || '').toLowerCase().includes(term);
+    const catMatch = (tx.category || '').toLowerCase().includes(term);
+    const methodMatch = (tx.method || '').toLowerCase().includes(term);
+    const notesMatch = (tx.notes || '').toLowerCase().includes(term);
+    const amountMatch = tx.amount != null && tx.amount.toString().includes(term);
+
+    const matchesSearch = !term || titleMatch || catMatch || methodMatch || notesMatch || amountMatch;
     return matchesFilter && matchesSearch;
   });
 
