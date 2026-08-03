@@ -19,6 +19,20 @@ const CustomTooltip = ({ active, payload, label }) => {
   return null;
 };
 
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const formatMonthLabel = (r, idx) => {
+  if (r.month != null && typeof r.month === 'number' && r.month >= 1 && r.month <= 12) {
+    return MONTH_NAMES[r.month - 1];
+  }
+  if (r._id != null && typeof r._id === 'number' && r._id >= 1 && r._id <= 12) {
+    return MONTH_NAMES[r._id - 1];
+  }
+  if (r.name && r.name !== 'Month') return r.name;
+  if (r._id && typeof r._id === 'string' && r._id !== 'Month' && r._id.trim() !== '') return r._id;
+  return MONTH_NAMES[idx % 12];
+};
+
 const SpendingTrendChart = ({ reportData }) => {
   const [timeframe, setTimeframe] = useState('6M');
 
@@ -61,8 +75,8 @@ const SpendingTrendChart = ({ reportData }) => {
 
   const getChartData = () => {
     if (reportData && reportData.length > 0) {
-      const mapped = reportData.map(r => ({
-        name: r._id || 'Month',
+      const mapped = reportData.map((r, idx) => ({
+        name: formatMonthLabel(r, idx),
         expense: r.expense || 0,
         income: r.income || 0
       }));

@@ -1,6 +1,20 @@
 import React from 'react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const formatMonthLabel = (r, idx) => {
+  if (r.month != null && typeof r.month === 'number' && r.month >= 1 && r.month <= 12) {
+    return MONTH_NAMES[r.month - 1];
+  }
+  if (r._id != null && typeof r._id === 'number' && r._id >= 1 && r._id <= 12) {
+    return MONTH_NAMES[r._id - 1];
+  }
+  if (r.month && typeof r.month === 'string' && r.month !== 'Month') return r.month;
+  if (r._id && typeof r._id === 'string' && r._id !== 'Month' && r._id.trim() !== '') return r._id;
+  return MONTH_NAMES[idx % 12];
+};
+
 const CashFlowChart = ({ reportData }) => {
   const defaultData = [
     { month: 'Jul', income: 5200, expense: 3800 },
@@ -12,8 +26,8 @@ const CashFlowChart = ({ reportData }) => {
   ];
 
   const data = (reportData && reportData.length > 0)
-    ? reportData.map(r => ({
-        month: r._id || 'Month',
+    ? reportData.map((r, idx) => ({
+        month: formatMonthLabel(r, idx),
         income: r.income || 4500,
         expense: r.expense || 3000
       })).slice(-6)

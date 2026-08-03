@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   LayoutDashboard, 
@@ -19,6 +19,7 @@ import {
 import Logo, { LogoIcon } from '../common/Logo';
 
 const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileOpen, setIsMobileOpen, user, onImageUpload, isUploading }) => {
+  const navigate = useNavigate();
   const fileInputRef = React.useRef(null);
 
   const navigation = [
@@ -123,18 +124,31 @@ const Sidebar = ({ isCollapsed, setIsCollapsed, isMobileOpen, setIsMobileOpen, u
         </div>
       </div>
 
-      {/* Notion AI / Upgrade Promo Widget */}
+      {/* SmartXM Insights Promo Widget */}
       {!isCollapsed && (
-        <div className="my-4 p-4 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-indigo-600/5 border border-indigo-200/50 dark:border-indigo-800/30 relative overflow-hidden">
+        <div 
+          onClick={() => {
+            navigate('/analytics');
+            if (setIsMobileOpen) setIsMobileOpen(false);
+          }}
+          className="my-4 p-4 rounded-2xl bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-indigo-600/5 border border-indigo-200/50 dark:border-indigo-800/30 relative overflow-hidden cursor-pointer group hover:border-[#5B5CEB]/50 transition-all"
+        >
           <div className="flex items-center gap-2 mb-1.5">
-            <Sparkles className="w-4 h-4 text-[#5B5CEB]" />
+            <Sparkles className="w-4 h-4 text-[#5B5CEB] group-hover:rotate-12 transition-transform" />
             <span className="text-xs font-bold text-gray-900 dark:text-white">SmartXM Insights</span>
           </div>
           <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed mb-3">
             Your monthly spending is 8.2% lower than last month. Great job!
           </p>
-          <button className="w-full py-1.5 px-3 rounded-lg bg-[#5B5CEB] hover:bg-indigo-600 text-white text-xs font-semibold shadow-sm transition-colors">
-            View Analytics
+          <button 
+            onClick={(e) => {
+              e.stopPropagation();
+              navigate('/analytics');
+              if (setIsMobileOpen) setIsMobileOpen(false);
+            }}
+            className="w-full py-2 px-3 rounded-xl bg-[#5B5CEB] hover:bg-indigo-600 text-white text-xs font-semibold shadow-md shadow-indigo-500/20 transition-all hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-1.5"
+          >
+            <span>View Analytics</span>
           </button>
         </div>
       )}
