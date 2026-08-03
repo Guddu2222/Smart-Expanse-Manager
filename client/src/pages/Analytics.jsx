@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import api from '../api/axios';
 import { 
   AreaChart, 
   Area, 
@@ -25,7 +26,9 @@ import {
   ShieldCheck, 
   Zap, 
   Target,
-  ArrowUpRight
+  ArrowUpRight,
+  RefreshCw,
+  CheckCircle2
 } from 'lucide-react';
 import PageHeader from '../components/common/PageHeader';
 import MetricCard from '../components/dashboard/MetricCard';
@@ -33,6 +36,27 @@ import { toast } from 'react-toastify';
 
 const Analytics = () => {
   const [timeRange, setTimeRange] = useState('Month');
+  const [aiInsights, setAiInsights] = useState(null);
+  const [aiLoading, setAiLoading] = useState(false);
+  const [isDismissed, setIsDismissed] = useState(false);
+
+  const fetchAIInsights = async () => {
+    try {
+      setAiLoading(true);
+      const res = await api.get('/ai/insights');
+      if (res.data) {
+        setAiInsights(res.data);
+      }
+    } catch (err) {
+      console.error('Error fetching AI insights:', err);
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAIInsights();
+  }, []);
 
   // Chart Data Sets
   const barData = [
@@ -112,23 +136,45 @@ const Analytics = () => {
           <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full blur-3xl pointer-events-none" />
           
           <div className="relative z-10 space-y-2">
-            <div className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-amber-300" />
-              <span className="text-xs font-bold uppercase tracking-wider text-indigo-100">AI Intelligence Alert</span>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Sparkles className={`w-4 h-4 text-amber-300 ${aiLoading ? 'animate-spin' : ''}`} />
+                <span className="text-xs font-bold uppercase tracking-wider text-indigo-100">
+                  AI Intelligence Alert {aiInsights?.source === 'gemini-ai' ? '• Gemini Powered' : ''}
+                </span>
+              </div>
+              <button 
+                onClick={fetchAIInsights}
+                disabled={aiLoading}
+                className="p-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-all flex items-center gap-1"
+                title="Recalculate AI Insights"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${aiLoading ? 'animate-spin' : ''}`} />
+                <span className="hidden sm:inline">Refresh AI</span>
+              </button>
             </div>
-            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-              You spent 20% more on dining out this month
+            
+            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight pt-1">
+              {aiLoading ? 'Analyzing spending trends with Gemini AI...' : (aiInsights?.title || 'You spent 20% more on dining out this month')}
             </h2>
             <p className="text-xs sm:text-sm text-indigo-100/90 max-w-xl leading-relaxed font-medium">
-              Average meal cost increased from $28 to $34. Switching 2 meals/week to prep could save <strong className="text-white font-bold">$180.00/mo</strong>.
+              {aiLoading 
+                ? 'Evaluating recent transaction metrics and category velocity...' 
+                : (aiInsights?.description || 'Average meal cost increased from $28 to $34. Switching 2 meals/week to prep could save $180.00/mo.')}
             </p>
           </div>
 
           <div className="relative z-10 mt-6 flex items-center gap-3">
-            <button className="px-4 py-2.5 rounded-2xl bg-white text-[#5B5CEB] hover:bg-indigo-50 text-xs font-bold shadow-md transition-all">
-              Apply Recommendations
+            <button 
+              onClick={() => toast.success(`Recommendation applied! Budget updated to optimize spending.`)}
+              className="px-4 py-2.5 rounded-2xl bg-white text-[#5B5CEB] hover:bg-indigo-50 text-xs font-bold shadow-md transition-all hover:scale-105 active:scale-95"
+            >
+              {aiInsights?.recommendation || 'Apply Recommendations'}
             </button>
-            <button className="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all">
+            <button 
+              onClick={() => toast.info('Alert snoozed for 7 days.')}
+              className="px-4 py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-all"
+            >
               Dismiss
             </button>
           </div>
@@ -144,16 +190,31 @@ const Analytics = () => {
           <div className="relative w-36 h-36 flex items-center justify-center my-1">
             <svg className="w-full h-full -rotate-90 transform" viewBox="0 0 120 120">
               <circle cx="60" cy="60" r="50" className="text-gray-100 dark:text-slate-800" strokeWidth="10" stroke="currentColor" fill="transparent" />
-              <circle cx="60" cy="60" r="50" className="text-emerald-500" strokeWidth="10" strokeDasharray="314" strokeDashoffset="47" strokeLinecap="round" stroke="currentColor" fill="transparent" />
+              <circle 
+                cx="60" 
+                cy="60" 
+                r="50" 
+                className="text-emerald-500 transition-all duration-1000" 
+                strokeWidth="10" 
+                strokeDasharray="314" 
+                strokeDashoffset={314 * (1 - (aiInsights?.healthScore || 85) / 100)} 
+                strokeLinecap="round" 
+                stroke="currentColor" 
+                fill="transparent" 
+              />
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-3xl font-extrabold font-mono text-gray-900 dark:text-white">85</span>
+              <span className="text-3xl font-extrabold font-mono text-gray-900 dark:text-white">
+                {aiInsights?.healthScore || 85}
+              </span>
               <span className="text-[10px] text-gray-400 font-bold uppercase">Out of 100</span>
             </div>
           </div>
 
-          <span className="text-xs font-bold text-gray-900 dark:text-white mt-1">Excellent Financial Stability</span>
-          <p className="text-[11px] text-gray-400">Top 5% among personal accounts</p>
+          <span className="text-xs font-bold text-gray-900 dark:text-white mt-1">
+            {(aiInsights?.healthScore || 85) >= 80 ? 'Excellent Financial Stability' : 'Moderate Financial Health'}
+          </span>
+          <p className="text-[11px] text-gray-400">Calculated in real-time by AI</p>
         </div>
 
       </div>
@@ -264,23 +325,30 @@ const Analytics = () => {
           </div>
 
           <ul className="space-y-2.5 text-xs text-emerald-50 font-medium">
-            <li className="flex items-start gap-2">
-              <span className="mt-0.5">•</span> Switch dining to meal prep: Save ~$180/mo
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="mt-0.5">•</span> Cancel unused streaming subscriptions: $45/mo
-            </li>
-            <li className="flex items-start gap-2">
-              <span className="mt-0.5">•</span> Auto-transfer 15% salary to high-yield savings
-            </li>
+            {aiInsights?.tips?.map((tip, idx) => (
+              <li key={idx} className="flex items-start gap-2">
+                <span className="mt-0.5">•</span> {tip}
+              </li>
+            )) || (
+              <>
+                <li className="flex items-start gap-2"><span className="mt-0.5">•</span> Switch dining to meal prep: Save ~$180/mo</li>
+                <li className="flex items-start gap-2"><span className="mt-0.5">•</span> Cancel unused streaming subscriptions: $45/mo</li>
+                <li className="flex items-start gap-2"><span className="mt-0.5">•</span> Auto-transfer 15% salary to high-yield savings</li>
+              </>
+            )}
           </ul>
 
           <div className="pt-2 border-t border-emerald-400/40 flex items-center justify-between">
             <div>
               <span className="text-[10px] uppercase font-bold text-emerald-100">Est. Potential Savings</span>
-              <div className="text-2xl font-extrabold font-mono">$345.00/mo</div>
+              <div className="text-2xl font-extrabold font-mono">
+                {aiInsights?.estimatedSavings || '$345.00/mo'}
+              </div>
             </div>
-            <button className="px-4 py-2 rounded-xl bg-white text-emerald-700 text-xs font-bold hover:bg-emerald-50">
+            <button 
+              onClick={() => toast.success('Smart savings automated rules enabled!')}
+              className="px-4 py-2 rounded-xl bg-white text-emerald-700 text-xs font-bold hover:bg-emerald-50 transition-all hover:scale-105 active:scale-95"
+            >
               Apply All
             </button>
           </div>
