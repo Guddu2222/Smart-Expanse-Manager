@@ -8,10 +8,8 @@ import {
   TrendingUp, 
   TrendingDown, 
   PiggyBank, 
-  Sparkles, 
   Plus, 
   Download,
-  ArrowUpRight,
   ShieldCheck
 } from 'lucide-react';
 
@@ -108,7 +106,7 @@ const Dashboard = () => {
 
   if (loading) {
     return (
-      <div className="space-y-6 animate-pulse p-2">
+      <div className="space-y-5 animate-pulse p-2">
         <div className="h-24 bg-gray-200 dark:bg-[#131927] rounded-2xl" />
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
           {[1, 2, 3, 4].map(i => (
@@ -120,13 +118,13 @@ const Dashboard = () => {
   }
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-5 pb-12">
       
       {/* 1. Glass Command Hero Banner */}
       <motion.div 
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="p-6 sm:p-7 rounded-2xl bg-gradient-to-r from-[#6366F1] via-indigo-600 to-[#7C3AED] text-white shadow-xl shadow-indigo-500/15 relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6"
+        className="p-5 sm:p-6 rounded-2xl bg-gradient-to-r from-[#6366F1] via-indigo-600 to-[#7C3AED] text-white shadow-xl shadow-indigo-500/15 relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-5"
       >
         <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-white/10 blur-3xl pointer-events-none" />
         <div className="absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-purple-500/20 blur-3xl pointer-events-none" />
@@ -140,28 +138,28 @@ const Dashboard = () => {
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" /> Bank Grade Encryption
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight pt-1">
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight pt-1">
             {getGreeting()}, {userName} 👋
           </h1>
-          <p className="text-xs sm:text-sm text-indigo-100/90 font-medium">
-            Your net financial position is up <strong className="text-white font-bold">+12.5%</strong> this month. You have saved 84.5% of your target goal.
+          <p className="text-xs text-indigo-100/90 font-medium">
+            Net financial position is up <strong className="text-white font-bold">+12.5%</strong> this month. You saved 84.5% of your target goal.
           </p>
         </div>
 
-        <div className="relative z-10 flex items-center gap-3">
+        <div className="relative z-10 flex items-center gap-2.5">
           <button 
             onClick={onOpenAddExpense}
-            className="px-4 py-2.5 rounded-xl bg-white text-[#6366F1] hover:bg-indigo-50 text-xs font-bold shadow-md transition-all flex items-center gap-2 hover:scale-105 active:scale-95"
+            className="px-4 py-2 rounded-xl bg-white text-[#6366F1] hover:bg-indigo-50 text-xs font-bold shadow-md transition-all flex items-center gap-1.5 hover:scale-105 active:scale-95"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5" />
             <span>New Transaction</span>
           </button>
           <button 
             onClick={() => window.print()} 
-            className="p-2.5 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-xs font-bold transition-all"
+            className="p-2 rounded-xl bg-white/10 hover:bg-white/20 backdrop-blur-md text-white text-xs font-bold transition-all"
             title="Download Statement"
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-3.5 h-3.5" />
           </button>
         </div>
       </motion.div>
@@ -171,7 +169,7 @@ const Dashboard = () => {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
       >
         <MetricCard
           title="Total Balance"
@@ -232,7 +230,7 @@ const Dashboard = () => {
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.2 }}
-        className="grid grid-cols-1 lg:grid-cols-3 gap-6"
+        className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start"
       >
         <div className="lg:col-span-2">
           <SpendingTrendChart reportData={report} />
@@ -242,29 +240,25 @@ const Dashboard = () => {
         </div>
       </motion.div>
 
-      {/* 5. Cash Flow Comparison + Savings Target Gauge */}
+      {/* 5. Finance Operations Hub: Transactions & Cash Flow (2/3) + Compact Control Tower (1/3) */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.25 }}
-        className="grid grid-cols-1 lg:grid-cols-2 gap-6"
+        className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start"
       >
-        <CashFlowChart reportData={report} />
-        <SavingsProgressChart current={stats.savingsCurrent} goal={stats.savingsGoal} />
-      </motion.div>
-
-      {/* 6. Recent Transactions Table (2/3) + Control Panel Widgets (1/3) */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3 }}
-        className="grid grid-cols-1 lg:grid-cols-3 gap-6"
-      >
-        <div className="lg:col-span-2">
+        {/* Left Column (2/3): Recent Transactions Table + Cash Flow & Savings Target */}
+        <div className="lg:col-span-2 space-y-5">
           <TransactionTable transactions={recentTransactions} />
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+            <CashFlowChart reportData={report} />
+            <SavingsProgressChart current={stats.savingsCurrent} goal={stats.savingsGoal} />
+          </div>
         </div>
 
-        <div className="lg:col-span-1 space-y-6">
+        {/* Right Column (1/3): Compact Control Tower (Natural height - NO vertical stretching!) */}
+        <div className="lg:col-span-1 space-y-5">
           <QuickActions onOpenAddExpense={onOpenAddExpense} />
           <BudgetProgress />
           <CalendarWidget />
@@ -275,7 +269,7 @@ const Dashboard = () => {
       {/* Floating Action Button (+) */}
       <button
         onClick={onOpenAddExpense}
-        className="fixed bottom-8 right-8 w-14 h-14 bg-gradient-to-tr from-[#6366F1] to-[#7C3AED] text-white rounded-full flex items-center justify-center shadow-xl shadow-indigo-500/35 hover:scale-110 active:scale-95 transition-all z-40"
+        className="fixed bottom-8 right-8 w-14 h-14 bg-gradient-to-tr from-[#6366F1] to-[#7C3AED] text-[#FFFFFF] rounded-full flex items-center justify-center shadow-xl shadow-indigo-500/35 hover:scale-110 active:scale-95 transition-all z-40"
         title="Add New Transaction"
       >
         <Plus className="w-6 h-6" />
