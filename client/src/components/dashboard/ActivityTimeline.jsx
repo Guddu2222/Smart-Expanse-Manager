@@ -47,16 +47,16 @@ const ActivityTimeline = () => {
       </div>
 
       {/* Timeline Stream */}
-      <div className="relative pl-5 space-y-3.5 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-gray-100 dark:before:bg-slate-800">
+      <div className="relative pl-8 space-y-4 before:absolute before:left-3 before:top-2.5 before:bottom-2.5 before:w-0.5 before:bg-gray-100 dark:before:bg-slate-800">
         {activities.map((act, idx) => (
-          <div key={idx} className="relative flex items-start justify-between gap-2 group">
+          <div key={idx} className="relative flex items-start justify-between gap-3 group">
             {/* Timeline Node Icon */}
-            <div className={`absolute -left-5 top-0.5 p-1 rounded-md ${act.iconBg} ring-4 ring-white dark:ring-[#131927] group-hover:scale-105 transition-transform`}>
-              <act.icon className="w-3 h-3" />
+            <div className={`absolute -left-8 top-0 p-1.5 rounded-xl ${act.iconBg} ring-4 ring-white dark:ring-[#131927] group-hover:scale-105 transition-transform flex items-center justify-center`}>
+              <act.icon className="w-3.5 h-3.5" />
             </div>
 
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center justify-between gap-1">
+            <div className="flex-1 min-w-0 pl-1">
+              <div className="flex items-center justify-between gap-2">
                 <h5 className="text-[11px] font-bold text-gray-900 dark:text-white group-hover:text-[#6366F1] transition-colors truncate">
                   {act.title}
                 </h5>
